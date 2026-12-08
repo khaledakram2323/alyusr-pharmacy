@@ -126,19 +126,27 @@ def download(session, url: str) -> bytes:
 
 # ───────────────────────────── image processing ─────────────────────────────
 
-def border_is_plain_light(rgb) -> bool:
-    """True when the outer edge of the photo is an even, light background (white/near-white studio shot)."""
-    from PIL import ImageStat
+def border_is_plain_light(rgb, share: float = 0.65) -> bool:
+    """True when most (65%+) of the photo's outer edge is (near) white.
 
+    Such pictures are kept as they are: background removal on white-on-white packs and printed
+    labels erases parts of the label. Text or a barcode touching the edge is fine, which is why
+    this counts white pixels instead of requiring a perfectly even border.
+    """
     w, h = rgb.size
     band = max(2, min(w, h) // 40)
     strips = [rgb.crop((0, 0, w, band)), rgb.crop((0, h - band, w, h)),
               rgb.crop((0, 0, band, h)), rgb.crop((w - band, 0, w, h))]
+    white = total = 0
     for strip in strips:
-        stat = ImageStat.Stat(strip)
-        if min(stat.mean) < 232 or max(stat.stddev) > 14:
-            return False
-    return True
+        # 1 where all three channels are >= 225, else 0 (per-channel threshold, then AND via min).
+        r, g, b = (channel.point(lambda v: 255 if v >= 225 else 0) for channel in strip.split())
+        from PIL import ImageChops
+
+        mask = ImageChops.darker(ImageChops.darker(r, g), b)
+        white += mask.histogram()[255]
+        total += strip.width * strip.height
+    return white / total >= share
 
 
 def flatten(rgba):
