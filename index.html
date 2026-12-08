@@ -8,6 +8,15 @@
       name="description"
       content="صيدلية اليسر — اطلب دواك أو ارفع صورة الروشتة، والصيدلي معاك في أي استفسار."
     />
+    <script>
+      // Apply the saved theme before the first paint (no dark → light flash). Default: dark.
+      try {
+        var saved = localStorage.getItem('alyusr.theme');
+        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
     <title>صيدلية اليسر | Al-Yusr Pharmacy</title>
     <link rel="icon" type="image/jpeg" href="/alyusr-pharmacy/logo.jpeg" />
     <link rel="apple-touch-icon" href="/alyusr-pharmacy/logo.jpeg" />
@@ -17,8 +26,8 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/alyusr-pharmacy/assets/index-C4i125u4.js"></script>
-    <link rel="stylesheet" crossorigin href="/alyusr-pharmacy/assets/index-ChQSW5EA.css">
+    <script type="module" crossorigin src="/alyusr-pharmacy/assets/index-Cb94_BlU.js"></script>
+    <link rel="stylesheet" crossorigin href="/alyusr-pharmacy/assets/index-rWXXU6K4.css">
   </head>
   <body>
     <div id="root"></div>
