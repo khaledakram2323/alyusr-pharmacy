@@ -35,6 +35,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "public" / "data" / "egyptian-drugs.json"
@@ -462,6 +463,30 @@ SEARCH_TIMEOUT = 15
 IMAGE_TIMEOUT = 10
 
 
+def parse_bing(text: str) -> list[tuple[str, str, str]]:
+    """[(image url, title, page url)] from a Bing image results page or its async fragment."""
+    found: list[tuple[str, str, str]] = []
+    seen: set[str] = set()
+    # Each result carries its metadata as HTML-escaped JSON:  m="{&quot;murl&quot;:&quot;https://…&quot;, …}"
+    for _, blob in re.findall(r"""\sm=(["'])(\{.*?\})\1""", text):
+        try:
+            meta = json.loads(html.unescape(blob))
+        except ValueError:
+            continue
+        image = meta.get("murl", "")
+        if image and image not in seen:
+            seen.add(image)
+            found.append((image, meta.get("t", ""), meta.get("purl", "")))
+    # Fallback: the "view image" links carry the picture address as mediaurl=…
+    if not found:
+        for raw in re.findall(r"mediaurl=([^&\"'\s]+)", text):
+            image = unquote(html.unescape(raw))
+            if image.startswith("http") and image not in seen:
+                seen.add(image)
+                found.append((image, "", ""))
+    return found
+
+
 class RateLimiter:
     """At most one search request every `interval` seconds, shared by all worker threads."""
 
@@ -538,17 +563,21 @@ class ImageFinder:
             return []
 
     def search_bing(self, query: str) -> list[tuple[str, str, str]]:
-        self.limiter.wait()
-        page = self.get("https://www.bing.com/images/search", params={"q": query, "form": "HDRSC2", "first": "1"}, timeout=SEARCH_TIMEOUT)
-        if page is None or not page.ok:
-            return []
-        found = []
-        for blob in re.findall(r'\sm="(\{.*?\})"', page.text):
-            try:
-                meta = json.loads(html.unescape(blob))
-            except ValueError:
-                continue
-            found.append((meta.get("murl", ""), meta.get("t", ""), meta.get("purl", "")))
+        # The normal results page now ships only the first few pictures and loads the rest with
+        # JavaScript, so ask the endpoint that page itself calls for more (about 35 per request).
+        # The full page stays as a fallback in case the endpoint changes.
+        pages = (
+            ("https://www.bing.com/images/async", {"q": query, "first": "0", "count": "35", "mmasync": "1"}),
+            ("https://www.bing.com/images/search", {"q": query, "form": "HDRSC2", "first": "1"}),
+        )
+        found: list[tuple[str, str, str]] = []
+        for url, params in pages:
+            self.limiter.wait()
+            page = self.get(url, params=params, timeout=SEARCH_TIMEOUT, headers={"Referer": "https://www.bing.com/images"})
+            if page is not None and page.ok:
+                found = parse_bing(page.text)
+            if len(found) >= 5:
+                break
         return found
 
     # -- validation --
