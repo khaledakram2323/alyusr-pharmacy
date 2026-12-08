@@ -213,7 +213,7 @@ class Processor:
             else:
                 cut = self.remove_background(image)
                 # If the model kept almost nothing (or everything), trust the original instead.
-                coverage = sum(1 for v in cut.getchannel("A").resize((64, 64)).getdata() if v > 128) / 4096
+                coverage = sum(cut.getchannel("A").resize((64, 64)).histogram()[129:]) / 4096
                 if 0.04 <= coverage <= 0.97:
                     rgb, how = flatten(cut), "rembg"
                 else:
