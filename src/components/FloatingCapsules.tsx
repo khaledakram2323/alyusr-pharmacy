@@ -156,7 +156,10 @@ export type CapsulePreset = keyof typeof PRESETS;
 
 function Layer({ pills, layer }: { pills: Pill[]; layer: 'back' | 'front' }) {
   return (
-    <div className={`pointer-events-none absolute inset-0 ${layer === 'back' ? 'z-0' : 'z-20 hidden md:block'}`} aria-hidden="true">
+    <div
+      className={`pointer-events-none absolute inset-0 opacity-(--capsule-opacity) ${layer === 'back' ? 'z-0' : 'z-20 hidden md:block'}`}
+      aria-hidden="true"
+    >
       {pills
         .filter((pill) => pill.layer === layer)
         .map((pill, index) => {
@@ -170,7 +173,7 @@ function Layer({ pills, layer }: { pills: Pill[]; layer: 'back' | 'front' }) {
           };
           const look: CSSProperties = {
             transform: `rotate(${pill.r}deg)`,
-            filter: `drop-shadow(0 ${layer === 'front' ? 22 : 14}px ${layer === 'front' ? 26 : 18}px rgb(0 0 0 / 0.5))${
+            filter: `drop-shadow(0 ${layer === 'front' ? 22 : 14}px ${layer === 'front' ? 26 : 18}px var(--glass-drop))${
               pill.blur ? ` blur(${pill.blur}px)` : ''
             }`,
           };

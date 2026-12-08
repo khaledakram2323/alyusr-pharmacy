@@ -6,10 +6,12 @@ import { CatalogProvider } from './context/CatalogContext';
 import { InboxProvider } from './context/InboxContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <ThemeProvider>
     <AuthProvider>
     <LanguageProvider>
       <CatalogProvider>
@@ -21,5 +23,6 @@ createRoot(document.getElementById('root')!).render(
       </CatalogProvider>
     </LanguageProvider>
     </AuthProvider>
+    </ThemeProvider>
   </StrictMode>,
 );

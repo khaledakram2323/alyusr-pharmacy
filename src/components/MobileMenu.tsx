@@ -1,7 +1,8 @@
-import { FileText, Languages, UserRound, X, type LucideIcon } from 'lucide-react';
+import { FileText, Languages, Moon, Sun, UserRound, X, type LucideIcon } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
 import { scrollToId, useEscape, useLockBodyScroll } from '../lib/hooks';
 import { Logo } from './Logo';
 
@@ -23,6 +24,7 @@ const ROW = 'flex min-h-13 w-full items-center gap-3.5 rounded-2xl px-3.5 text-s
 export function MobileMenu({ open, onClose, links, onUploadRx, onOpenAuth }: MobileMenuProps) {
   const { t, toggle } = useLang();
   const { user } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
   useEscape(open, onClose);
   useLockBodyScroll(open);
 
@@ -79,6 +81,12 @@ export function MobileMenu({ open, onClose, links, onUploadRx, onOpenAuth }: Mob
               <Languages className="size-5" aria-hidden="true" />
             </span>
             {t.nav.switchLang}
+          </button>
+          <button type="button" onClick={toggleTheme} className={ROW}>
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface/80 text-brand-500">
+              {theme === 'dark' ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}
+            </span>
+            {theme === 'dark' ? t.nav.lightMode : t.nav.darkMode}
           </button>
         </nav>
 

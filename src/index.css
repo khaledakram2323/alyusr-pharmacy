@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-/* ───────────── Al-Yusr Pharmacy design tokens — dark mode only ───────────── */
+/* ───────────── Al-Yusr Pharmacy design tokens ─────────────
+   These are the DARK values (the default). The light theme overrides the same tokens
+   further down, under :root[data-theme="light"]. */
 @theme {
   /* Latin + numerals resolve to Plus Jakarta Sans, Arabic glyphs fall through to IBM Plex Sans Arabic */
   --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
@@ -117,6 +119,80 @@
 @layer base {
   :root {
     color-scheme: dark;
+
+    /* Glass surfaces (see the @utility blocks below) */
+    --glass-bg: rgb(10 34 48 / 0.45);
+    --glass-strong-bg: rgb(8 28 40 / 0.84);
+    --glass-frame-bg: rgb(13 43 61 / 0.32);
+    --glass-flat-bg: rgb(13 43 61 / 0.55);
+    --glass-border: rgb(255 255 255 / 0.15);
+    --glass-edge: rgb(255 255 255 / 0.3);
+    --glass-edge-side: rgb(255 255 255 / 0.22);
+    --glass-inset: rgb(255 255 255 / 0.08);
+    --glass-drop: rgb(0 0 0 / 0.78);
+    --capsule-opacity: 1;
+  }
+
+  /* ───────────── Light theme ─────────────
+     Same token names, light values: white frosted glass on a pale cyan sky, deep-teal ink.
+     Components are written against the tokens, so nothing else has to change. */
+  :root[data-theme="light"] {
+    color-scheme: light;
+
+    --color-brand-50: #ecfaff;
+    --color-brand-100: #d3f2fb;
+    --color-brand-200: #a6e2f3;
+    --color-brand-300: #62c8e4;
+    --color-brand-500: #0497bb;
+    --color-brand-600: #0086a8;
+    --color-brand-700: #007a99; /* links and accents */
+    --color-brand-800: #075e75;
+    --color-brand-900: #0c2f3c; /* headings */
+
+    --color-tint: #e1f5fb;
+    --color-tint-200: #cbedf7;
+    --color-tint-300: #9fdbee;
+
+    --color-paper: #f1f9fc;
+    --color-mist: #eaf4f8; /* recessed inputs */
+    --color-surface: #ffffff; /* raised pods on glass */
+
+    --color-coral-600: #ee7355;
+    --color-coral-700: #b23c22; /* coral text must be dark enough to read on white */
+    --color-coral-50: #fdeee9;
+
+    --color-ink: #0c2530;
+    --color-muted: #55707c;
+    --color-label: #0a7f9c;
+    --color-line: rgb(12 47 60 / 0.12);
+
+    /* The dark UI uses "white" for text, hairlines and hover veils on glass.
+       On light glass those roles need deep ink instead, so the token itself flips.
+       (Things that must stay truly white — photo frames, the logo badge — use #fff directly.) */
+    --color-white: #0c2f3c;
+
+    /* Status / form accents picked for dark backgrounds */
+    --color-emerald-300: #047857;
+    --color-amber-300: #b45309;
+    --color-cyan-100: #155e75;
+    --color-cyan-300: #0e7490;
+    --color-cyan-400: #06b6d4;
+
+    --glass-bg: rgb(255 255 255 / 0.62);
+    --glass-strong-bg: rgb(255 255 255 / 0.9);
+    --glass-frame-bg: rgb(255 255 255 / 0.42);
+    --glass-flat-bg: rgb(255 255 255 / 0.72);
+    --glass-border: rgb(12 47 60 / 0.1);
+    --glass-edge: rgb(255 255 255 / 0.95);
+    --glass-edge-side: rgb(255 255 255 / 0.8);
+    --glass-inset: rgb(255 255 255 / 0.7);
+    --glass-drop: rgb(12 70 95 / 0.28);
+    --capsule-opacity: 0.9;
+  }
+
+  :root[data-theme="light"] ::selection {
+    background: rgb(0 158 196 / 0.25);
+    color: #0c2530;
   }
 
   html {
@@ -191,6 +267,15 @@
     radial-gradient(50rem 36rem at 80% 104%, rgb(0 158 196 / 0.18), transparent 62%),
     linear-gradient(160deg, #030b10 0%, #061824 52%, #041018 100%);
 }
+/* Light theme: a pale sky with the same cyan / teal / coral glows, much softer. */
+:root[data-theme="light"] .ambient {
+  background:
+    radial-gradient(60rem 38rem at 85% -8%, rgb(45 196 240 / 0.38), transparent 62%),
+    radial-gradient(44rem 34rem at 4% 30%, rgb(20 184 166 / 0.16), transparent 62%),
+    radial-gradient(38rem 28rem at 22% 96%, rgb(242 132 107 / 0.14), transparent 62%),
+    radial-gradient(50rem 36rem at 80% 104%, rgb(45 196 240 / 0.28), transparent 62%),
+    linear-gradient(160deg, #f6fcfe 0%, #e4f5fb 52%, #f1f9fc 100%);
+}
 .ambient > img {
   position: absolute;
   inset: 0;
@@ -206,14 +291,14 @@
 
 /* Frosted dark cyan glass: nav, search, banners. Specular top/left edge + soft cyan glow. */
 @utility glass {
-  background-color: rgb(10 34 48 / 0.45);
-  border: 1px solid rgb(255 255 255 / 0.15);
-  border-top-color: rgb(255 255 255 / 0.3);
-  border-inline-start-color: rgb(255 255 255 / 0.22);
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-edge);
+  border-inline-start-color: var(--glass-edge-side);
   box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.08) inset,
+    0 1px 0 var(--glass-inset) inset,
     0 0 28px rgb(0 158 196 / 0.07) inset,
-    0 18px 50px -22px rgb(0 0 0 / 0.75),
+    0 18px 50px -22px var(--glass-drop),
     0 0 44px -20px rgb(0 158 196 / 0.4);
   -webkit-backdrop-filter: blur(40px) saturate(1.5);
   backdrop-filter: blur(40px) saturate(1.5);
@@ -221,12 +306,12 @@
 
 /* Denser glass for surfaces that carry a lot of text (modals, drawer, dropdowns). */
 @utility glass-strong {
-  background-color: rgb(8 28 40 / 0.84);
-  border: 1px solid rgb(255 255 255 / 0.15);
-  border-top-color: rgb(255 255 255 / 0.3);
+  background-color: var(--glass-strong-bg);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-edge);
   box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.08) inset,
-    0 30px 70px -28px rgb(0 0 0 / 0.85),
+    0 1px 0 var(--glass-inset) inset,
+    0 30px 70px -28px var(--glass-drop),
     0 0 60px -24px rgb(0 158 196 / 0.35);
   -webkit-backdrop-filter: blur(40px) saturate(1.5);
   backdrop-filter: blur(40px) saturate(1.5);
@@ -234,14 +319,14 @@
 
 /* Large outer window (hero frame) — lighter, so capsules behind it read clearly. */
 @utility glass-frame {
-  background-color: rgb(13 43 61 / 0.32);
-  border: 1px solid rgb(255 255 255 / 0.15);
-  border-top-color: rgb(255 255 255 / 0.3);
-  border-inline-start-color: rgb(255 255 255 / 0.22);
+  background-color: var(--glass-frame-bg);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-edge);
+  border-inline-start-color: var(--glass-edge-side);
   box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.08) inset,
+    0 1px 0 var(--glass-inset) inset,
     0 0 60px rgb(0 158 196 / 0.06) inset,
-    0 40px 90px -40px rgb(0 0 0 / 0.8),
+    0 40px 90px -40px var(--glass-drop),
     0 0 80px -30px rgb(0 158 196 / 0.35);
   -webkit-backdrop-filter: blur(40px) saturate(1.4);
   backdrop-filter: blur(40px) saturate(1.4);
@@ -249,12 +334,12 @@
 
 /* Repeated cards: same glass, lighter blur so long grids stay smooth. */
 @utility glass-flat {
-  background-color: rgb(13 43 61 / 0.55);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-top-color: rgb(255 255 255 / 0.26);
+  background-color: var(--glass-flat-bg);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-edge);
   box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.06) inset,
-    0 14px 36px -22px rgb(0 0 0 / 0.75);
+    0 1px 0 var(--glass-inset) inset,
+    0 14px 36px -22px var(--glass-drop);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   &:hover {

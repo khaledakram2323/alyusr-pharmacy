@@ -278,12 +278,12 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: (nex
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-300 ${
-        checked ? 'border-brand-500/60 bg-brand-500/80 shadow-[0_0_18px_-4px_rgba(34,211,238,0.9)]' : 'border-white/15 bg-white/10'
+        checked ? 'border-brand-500/60 bg-brand-500/80 shadow-[0_0_18px_-4px_rgba(34,211,238,0.9)]' : 'border-white/15 bg-white/15'
       }`}
     >
       <span
         className={`absolute start-0.5 size-5.5 rounded-full shadow-md transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-          checked ? 'bg-white ltr:translate-x-5 rtl:-translate-x-5' : 'bg-white/70'
+          checked ? 'bg-[#fff] ltr:translate-x-5 rtl:-translate-x-5' : 'bg-[#fff]/80 shadow-sm'
         }`}
       />
     </button>

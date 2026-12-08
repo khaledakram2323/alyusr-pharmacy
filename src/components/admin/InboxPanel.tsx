@@ -275,7 +275,7 @@ function PrescriptionBody({ prescription, onZoom }: { prescription: Prescription
           className="group relative block w-full shrink-0 overflow-hidden rounded-xl border border-line bg-surface sm:w-44"
         >
           <img src={prescription.image} alt="" className="h-44 w-full object-cover transition duration-300 group-hover:scale-105" />
-          <span className="absolute inset-0 grid place-items-center bg-black/45 text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+          <span className="absolute inset-0 grid place-items-center bg-black/45 text-[#fff] opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
             <ZoomIn className="size-6" aria-hidden="true" />
           </span>
         </button>
@@ -311,13 +311,13 @@ function Lightbox({ message, onClose }: { message: PrescriptionMessage | null; o
   return createPortal(
     <div className="fixed inset-0 z-[100] grid place-items-center p-4" role="dialog" aria-modal="true" aria-label={`${t.admin.inbox.prescription} ${message.ref}`}>
       <div onClick={onClose} className="absolute inset-0 bg-black/75 backdrop-blur-md" />
-      <img src={message.image} alt={message.fileName} className="relative max-h-[88dvh] max-w-full animate-fade-up rounded-2xl border border-white/20 object-contain shadow-lift" />
+      <img src={message.image} alt={message.fileName} className="relative max-h-[88dvh] max-w-full animate-fade-up rounded-2xl border border-[#fff]/20 object-contain shadow-lift" />
       <button
         type="button"
         onClick={onClose}
         autoFocus
         aria-label={t.admin.inbox.close}
-        className="glass absolute end-4 top-4 grid size-11 place-items-center rounded-full text-white transition hover:bg-white/15"
+        className="absolute end-4 top-4 grid size-11 place-items-center rounded-full border border-[#fff]/30 bg-black/50 text-[#fff] transition hover:bg-black/70"
       >
         <X className="size-5" />
       </button>

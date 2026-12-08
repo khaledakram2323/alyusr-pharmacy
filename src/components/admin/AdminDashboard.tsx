@@ -1,8 +1,9 @@
-import { Inbox as InboxIcon, Info, Languages, LayoutDashboard, LogOut, Pill, Store, type LucideIcon } from 'lucide-react';
+import { Inbox as InboxIcon, Info, Languages, LayoutDashboard, LogOut, Moon, Pill, Store, Sun, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useInbox } from '../../context/InboxContext';
 import { useLang } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 import { navigate } from '../../lib/router';
 import { Backdrop } from '../Backdrop';
 import { LogoMark } from '../Logo';
@@ -16,6 +17,9 @@ export function AdminDashboard() {
   const { t, toggle } = useLang();
   const { logout } = useAuth();
   const { unreadCount } = useInbox();
+  const { theme, toggle: toggleTheme } = useTheme();
+  const ThemeIcon = theme === 'dark' ? Sun : Moon;
+  const themeLabel = theme === 'dark' ? t.nav.lightMode : t.nav.darkMode;
   const [tab, setTab] = useState<AdminTab>('overview');
 
   const tabs: { id: AdminTab; label: string; short: string; icon: LucideIcon; badge?: number }[] = [
@@ -79,6 +83,10 @@ export function AdminDashboard() {
               <Languages className="size-5 shrink-0" aria-hidden="true" />
               {t.nav.switchLang}
             </button>
+            <button type="button" onClick={toggleTheme} className={utility}>
+              <ThemeIcon className="size-5 shrink-0" aria-hidden="true" />
+              {themeLabel}
+            </button>
             <button type="button" onClick={signOut} className={`${utility} hover:!bg-coral/15 hover:!text-coral-700`}>
               <LogOut className="size-5 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
               {t.admin.tabs.logout}
@@ -96,6 +104,7 @@ export function AdminDashboard() {
             </div>
             <IconButton label={t.admin.viewStore} onClick={() => navigate('/')} icon={Store} />
             <IconButton label={t.nav.switchLangLabel} onClick={toggle} icon={Languages} />
+            <IconButton label={themeLabel} onClick={toggleTheme} icon={ThemeIcon} />
             <IconButton label={t.admin.tabs.logout} onClick={signOut} icon={LogOut} flip />
           </div>
           <nav className="mt-2 grid grid-cols-3 gap-1" aria-label={t.admin.title}>

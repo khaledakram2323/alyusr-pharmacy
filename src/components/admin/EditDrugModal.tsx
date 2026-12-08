@@ -194,7 +194,7 @@ export function EditDrugModal({ drug, onClose }: EditDrugModalProps) {
             <div className="shrink-0 sm:w-36">
               <div
                 className={`mx-auto grid size-36 place-items-center overflow-hidden rounded-2xl border ${
-                  showPhoto ? 'border-line bg-white' : 'border-dashed border-line bg-surface/50'
+                  showPhoto ? 'border-line bg-[#fff]' : 'border-dashed border-line bg-surface/50'
                 }`}
                 aria-label={copy.preview}
                 role="img"

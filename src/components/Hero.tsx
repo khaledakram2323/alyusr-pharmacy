@@ -33,7 +33,7 @@ export function Hero({ query, onQueryChange, onOpenDrug, onSubmitSearch, onUploa
         <p className="glass animate-fade-up rounded-full px-4 py-1.5 text-xs font-semibold text-brand-800">{t.hero.eyebrow}</p>
 
         <h1 className="mt-5 max-w-4xl animate-fade-up text-balance text-4xl font-bold leading-[1.4] text-brand-900 sm:mt-8 sm:text-6xl sm:leading-[1.25] lg:text-7xl lg:leading-[1.2] ltr:leading-[1.15] ltr:tracking-tight">
-          {t.hero.titleA} <span className="bg-linear-to-r from-[#009EC4] to-[#22D3EE] bg-clip-text text-transparent">{t.hero.titleHighlight}</span>
+          {t.hero.titleA} <span className="bg-linear-to-r from-brand to-brand-500 bg-clip-text text-transparent">{t.hero.titleHighlight}</span>
         </h1>
 
         <p className="mt-4 max-w-xl animate-fade-up text-pretty text-base leading-relaxed text-ink/75 sm:mt-6 sm:text-lg">{t.hero.sub}</p>
