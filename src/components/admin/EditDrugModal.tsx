@@ -2,6 +2,7 @@ import { ImageOff, ImagePlus, LoaderCircle, RotateCcw, Save, Trash2, X } from 'l
 import { useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { isImageSource, useCatalog } from '../../context/CatalogContext';
+import { LOCAL_IMAGE_PREFIX } from '../../data/catalog';
 import { useLang } from '../../context/LanguageContext';
 import { useEscape, useLockBodyScroll } from '../../lib/hooks';
 import { fileToThumbnail } from '../../lib/image';
@@ -15,6 +16,9 @@ const INPUT =
   'h-11 w-full rounded-xl border border-line bg-mist px-3.5 text-base text-ink outline-none transition placeholder:text-muted/60 focus:border-brand-500 focus:bg-surface sm:text-sm';
 
 const isUpload = (image: string | null) => !!image && image.startsWith('data:');
+const isLocal = (image: string | null) => !!image && image.startsWith(LOCAL_IMAGE_PREFIX);
+/** Only a typed https:// link belongs in the link field (not an upload or a photo shipped with the site). */
+const linkOf = (image: string | null | undefined) => (image && image.startsWith('https://') ? image : '');
 
 /** Approximate decoded size of a base64 data URL. */
 function uploadSize(dataUrl: string): string {
@@ -43,7 +47,7 @@ export function EditDrugModal({ drug, onClose }: EditDrugModalProps) {
   const [price, setPrice] = useState(String(drug.price));
   /** The photo that will be saved: an https:// link, a compressed data: URL, or null for none. */
   const [image, setImage] = useState<string | null>(drug.image ?? null);
-  const [url, setUrl] = useState(drug.image && !isUpload(drug.image) ? drug.image : '');
+  const [url, setUrl] = useState(linkOf(drug.image));
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [compressing, setCompressing] = useState(false);
@@ -59,9 +63,9 @@ export function EditDrugModal({ drug, onClose }: EditDrugModalProps) {
     setUrl(value);
     setError(null);
     const next = value.trim();
-    // The preview follows the link as it is typed; an upload stays until a link replaces it.
+    // The preview follows the link as it is typed; an upload (or a photo shipped with the site) stays until a link replaces it.
     if (next.startsWith('https://')) setImage(next);
-    else if (!isUpload(image)) setImage(null);
+    else if (!isUpload(image) && !isLocal(image)) setImage(null);
   };
 
   const acceptFile = async (file: File | undefined) => {
@@ -96,7 +100,7 @@ export function EditDrugModal({ drug, onClose }: EditDrugModalProps) {
     setNameEn(base.nameEn);
     setPrice(String(base.price));
     setImage(base.image ?? null);
-    setUrl(base.image ?? '');
+    setUrl(linkOf(base.image));
     setError(null);
   };
 

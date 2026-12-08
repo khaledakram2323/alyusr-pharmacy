@@ -780,6 +780,8 @@ def run_images(limit: int, workers: int, interval: float, retry_failed: bool) ->
     if stopped_early:
         print(f"\n{stopped_early}", flush=True)
     print(f"Done. New images: {found:,}/{done:,}. Total with image_url: {sum(1 for row in rows if has_image(row)):,}", flush=True)
+    if found:
+        print("Next: put the new photos on white and save them with the site:  python scripts/process_images.py", flush=True)
 
 
 def main() -> None:

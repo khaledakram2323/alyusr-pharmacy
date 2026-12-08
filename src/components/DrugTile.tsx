@@ -21,7 +21,7 @@ export function DrugTile({ drug, className = '', iconClassName = 'size-10' }: Dr
 
   if (showPhoto) {
     return (
-      <span className={`grid shrink-0 place-items-center overflow-hidden border border-line bg-white ${className}`} aria-hidden="true">
+      <span className={`relative block shrink-0 overflow-hidden border border-line bg-white ${className}`} aria-hidden="true">
         <img
           src={drug.image}
           alt=""
@@ -29,7 +29,7 @@ export function DrugTile({ drug, className = '', iconClassName = 'size-10' }: Dr
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedSrc(drug.image ?? null)}
-          className="size-full object-contain p-1.5"
+          className="absolute inset-0 size-full object-contain p-1.5"
         />
       </span>
     );
