@@ -5,16 +5,6 @@ import type { Category, CategoryId, DosageForm, Drug, FormId, RawDrug } from '..
 export const DATA_URL = `${import.meta.env.BASE_URL}data/egyptian-drugs.json`;
 export const PAGE_SIZE = 12;
 
-/** Product photos made by scripts/process_images.py, served from public/images/drugs/. */
-export const LOCAL_IMAGE_PREFIX = `${import.meta.env.BASE_URL}images/drugs/`;
-const LOCAL_IMAGE_FILE = /^images\/drugs\/[a-z0-9-]+\.webp$/;
-
-/** The local cleaned-up photo when there is one, otherwise the original https:// link. */
-function imageOf(raw: RawDrug): string | undefined {
-  if (typeof raw.image === 'string' && LOCAL_IMAGE_FILE.test(raw.image)) return `${import.meta.env.BASE_URL}${raw.image}`;
-  return typeof raw.image_url === 'string' && raw.image_url.startsWith('https://') ? raw.image_url : undefined;
-}
-
 export const categories: Category[] = [
   { id: 'cold-flu', name: { ar: 'أدوية البرد والأنفلونزا', en: 'Cold & Flu' }, color: '#2478B8' },
   { id: 'pain-fever', name: { ar: 'المسكنات وخافض الحرارة', en: 'Pain & Fever Relief' }, color: '#C8573B' },
@@ -161,7 +151,7 @@ export function buildCatalog(rows: unknown): Catalog {
       form,
       category,
       price: raw.price_egp,
-      image: imageOf(raw),
+      image: typeof raw.image_url === 'string' && raw.image_url.startsWith('https://') ? raw.image_url : undefined,
       search: normalize(`${nameAr} | ${nameEn} | ${scientific} | ${drugClass}`),
     };
 

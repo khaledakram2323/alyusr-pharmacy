@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { LOCAL_IMAGE_PREFIX, applyOverrides, loadCatalog, type Catalog, type DrugOverride, type Overrides } from '../data/catalog';
+import { applyOverrides, loadCatalog, type Catalog, type DrugOverride, type Overrides } from '../data/catalog';
 import { readJson, useStorageSync, writeJson } from '../lib/storage';
 import type { Drug } from '../types';
 
@@ -39,10 +39,9 @@ type CatalogValue = CatalogState & InventoryApi;
 const OVERRIDES_KEY = 'alyusr.inventoryOverrides';
 const CatalogContext = createContext<CatalogValue | null>(null);
 
-/** Product photos are a remote https:// link, a small compressed upload stored inline, or a photo shipped with the site. */
+/** Product photos are either a remote https:// link or a small compressed upload stored inline. */
 export const isImageSource = (value: unknown): value is string =>
-  typeof value === 'string' &&
-  (value.startsWith('https://') || value.startsWith('data:image/') || value.startsWith(LOCAL_IMAGE_PREFIX));
+  typeof value === 'string' && (value.startsWith('https://') || value.startsWith('data:image/'));
 
 function readOverrides(): Overrides {
   const parsed = readJson<unknown>(OVERRIDES_KEY, null);

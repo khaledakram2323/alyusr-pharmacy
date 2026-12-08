@@ -33,8 +33,6 @@ export interface RawDrug {
   price_egp: number;
   /** Added by scripts/enrich_drugs.py — real product photo, when one was found. */
   image_url?: string;
-  /** Added by scripts/process_images.py — the same photo on white, stored at public/<image>. */
-  image?: string;
 }
 
 /** A cleaned, indexed catalogue entry. */
