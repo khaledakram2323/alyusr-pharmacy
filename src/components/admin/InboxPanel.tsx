@@ -1,4 +1,4 @@
-import { Check, CheckCheck, FileText, Inbox as InboxIcon, MapPin, MessageCircle, Phone, RotateCcw, ShoppingBag, Trash2, X, ZoomIn } from 'lucide-react';
+import { Check, CheckCheck, FileText, Inbox as InboxIcon, MapPin, MessageCircle, Phone, RotateCcw, ShoppingBag, Trash2, Wallet, X, ZoomIn } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useInbox } from '../../context/InboxContext';
@@ -257,6 +257,13 @@ function OrderBody({ order }: { order: OrderMessage }) {
         <span>
           <span className="block text-[11px] font-semibold text-label">{t.admin.inbox.address}</span>
           {order.address}
+        </span>
+      </p>
+      <p className="mt-2 flex items-start gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm text-ink">
+        <Wallet className="mt-1 size-4 shrink-0 text-label" aria-hidden="true" />
+        <span>
+          <span className="block text-[11px] font-semibold text-label">{t.admin.inbox.payment}</span>
+          {t.cart.payment[order.payment ?? 'cod']}
         </span>
       </p>
     </>

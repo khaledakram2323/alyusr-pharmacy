@@ -5,8 +5,10 @@ import { useCart } from '../context/CartContext';
 import { useInbox } from '../context/InboxContext';
 import { useLang } from '../context/LanguageContext';
 import { phoneHref, SITE, whatsappHref } from '../data/site';
+import type { PaymentMethod } from '../types';
 import { isEgyptianMobile, normalizeMobile, scrollToId, useEscape, useLockBodyScroll } from '../lib/hooks';
 import { DrugNames, DrugTile } from './DrugTile';
+import { PaymentPicker, TransferBox, transferNumber } from './PaymentPicker';
 import { formatAmount, Price } from './Price';
 import { QuantityStepper } from './QuantityStepper';
 
@@ -33,6 +35,9 @@ export function CartDrawer({ onUploadRx, onOpenAuth }: { onUploadRx: () => void;
   const [address, setAddress] = useState(user?.address ?? '');
   const [error, setError] = useState<string | null>(null);
   const [placedRef, setPlacedRef] = useState<string | null>(null);
+  const [payment, setPayment] = useState<PaymentMethod>('cod');
+  /** Payment method of the order just placed, for the confirmation screen. */
+  const [placedPayment, setPlacedPayment] = useState<PaymentMethod>('cod');
 
   // The confirmation is shown once; reopening the drawer starts a fresh cart.
   useEffect(() => {
@@ -56,6 +61,7 @@ export function CartDrawer({ onUploadRx, onOpenAuth }: { onUploadRx: () => void;
       address: deliverTo,
       phone: mobile,
       customerName: user?.name,
+      payment,
     });
 
     // When a WhatsApp number is configured, the same order is also sent there —
@@ -73,12 +79,14 @@ export function CartDrawer({ onUploadRx, onOpenAuth }: { onUploadRx: () => void;
         ...(user ? [`${t.auth.name}: ${user.name}`] : []),
         `${t.auth.phone}: ${mobile}`,
         `${t.cart.deliverTo}: ${deliverTo}`,
+        `${t.cart.waPayment}: ${t.cart.payment[payment]}`,
       ].join('\n'),
     );
     if (whatsapp) window.open(whatsapp, '_blank', 'noopener,noreferrer');
 
     setError(null);
     setPlacedRef(ref);
+    setPlacedPayment(payment);
     cart.clear();
   };
 
@@ -131,6 +139,11 @@ export function CartDrawer({ onUploadRx, onOpenAuth }: { onUploadRx: () => void;
               {t.cart.placedRef}
               <span className="num font-bold">{placedRef}</span>
             </p>
+            {transferNumber(placedPayment) && (
+              <div className="mt-4 w-full max-w-xs">
+                <TransferBox method={placedPayment} compact />
+              </div>
+            )}
             <button
               type="button"
               onClick={() => goTo('products')}
@@ -261,6 +274,7 @@ export function CartDrawer({ onUploadRx, onOpenAuth }: { onUploadRx: () => void;
                     className={field}
                   />
                 </div>
+                <PaymentPicker value={payment} onChange={setPayment} />
                 {error && (
                   <p role="alert" className="rounded-lg bg-coral-50 px-3 py-2 text-sm font-medium text-coral-700">
                     {error}

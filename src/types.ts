@@ -92,11 +92,16 @@ export interface OrderItem {
   price: number;
 }
 
+/** How the customer will pay. `card` is shown at checkout as "coming soon" and cannot be picked yet. */
+export type PaymentMethod = 'cod' | 'instapay' | 'vodafone' | 'card';
+
 export interface OrderMessage extends InboxBase {
   kind: 'order';
   items: OrderItem[];
   total: number;
   address: string;
+  /** Missing on orders placed before payment methods existed (= cash on delivery). */
+  payment?: PaymentMethod;
 }
 
 export interface PrescriptionMessage extends InboxBase {

@@ -9,7 +9,7 @@ import type { InboxMessage, InboxStatus, OrderMessage, PrescriptionMessage } fro
  * with API calls when a backend exists; the rest of the app only talks to this context.
  */
 
-type NewOrder = Pick<OrderMessage, 'items' | 'total' | 'address' | 'phone' | 'customerName'>;
+type NewOrder = Pick<OrderMessage, 'items' | 'total' | 'address' | 'phone' | 'customerName' | 'payment'>;
 type NewPrescription = Pick<PrescriptionMessage, 'image' | 'fileName' | 'fileType' | 'phone' | 'contactMethod' | 'customerName'>;
 
 interface InboxValue {

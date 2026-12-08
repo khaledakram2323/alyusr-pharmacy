@@ -28,6 +28,13 @@ export const SITE = {
   // ✏️ رقم واتساب الطلبات — أرقام فقط بالصيغة الدولية (01070334000 ← 201070334000)
   whatsapp: '201070334000',
 
+  // ✏️ أرقام الدفع الإلكتروني — إنستا باي وفودافون كاش (اترك الرقم فارغاً لإخفاء طريقة الدفع)
+  // Payment numbers shown at checkout. An empty value hides that payment method.
+  payments: {
+    instapay: '010 70 33 4000',
+    vodafoneCash: '010 70 33 4000',
+  },
+
   // ✏️ مواعيد العمل
   hours: {
     ar: 'من 9 صباحاً إلى 1 صباحاً',
