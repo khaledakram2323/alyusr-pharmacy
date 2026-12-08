@@ -65,10 +65,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 # ───────────────────────────── helpers ─────────────────────────────
 
-def file_name(name_en: str) -> str:
-    """Readable, unique, URL-safe file name for a product."""
+def file_name(name_en: str, url: str) -> str:
+    """Readable, URL-safe file name: one file per photo link (products sharing a link share the file)."""
     slug = re.sub(r"[^a-z0-9]+", "-", name_en.lower()).strip("-")[:60].strip("-") or "drug"
-    digest = hashlib.sha1(name_en.encode("utf-8")).hexdigest()[:8]
+    digest = url_tag(url)
     return f"{slug}-{digest}.webp"
 
 
@@ -80,14 +80,20 @@ def clean_url(url: str) -> str:
     return requote_uri(url)
 
 
-def needs_processing(row: dict, force: bool) -> bool:
+def remote_url(row: dict) -> str | None:
     url = row.get("image_url")
-    if not (isinstance(url, str) and url.startswith("https://")):
-        return False
-    if force:
-        return True
-    local = row.get("image")
-    return not (isinstance(local, str) and (ROOT / "public" / local).exists())
+    return url if isinstance(url, str) and url.startswith("https://") else None
+
+
+def url_tag(url: str) -> str:
+    return hashlib.sha1(url.encode("utf-8")).hexdigest()[:8]
+
+
+def local_ok(row: dict) -> bool:
+    """The row's local photo exists and was made from its current image_url (not an older link)."""
+    local, url = row.get("image"), remote_url(row)
+    return (isinstance(local, str) and url is not None and local.endswith(f"-{url_tag(url)}.webp")
+            and (ROOT / "public" / local).exists())
 
 
 def download(session, url: str) -> bytes:
@@ -252,11 +258,33 @@ def run(limit: int, workers: int, use_rembg: bool, model: str, retry_failed: boo
     if retry_failed:
         failed = {}
 
-    targets = [i for i, row in enumerate(rows)
-               if needs_processing(row, force) and row.get("commercial_name_en") not in failed]
+    # Several products often share one photo link (e.g. every strength of a brand): process each link once.
+    by_url: dict[str, list[int]] = {}
+    cleaned = 0
+    for i, row in enumerate(rows):
+        url = remote_url(row)
+        if url:
+            by_url.setdefault(url, []).append(i)
+        if "image" in row and not local_ok(row):
+            row.pop("image")  # missing file, or made from an older link
+            cleaned += 1
+    shared = 0
+    targets: list[str] = []
+    for url, indexes in by_url.items():
+        done_file = next((rows[i]["image"] for i in indexes if local_ok(rows[i])), None)
+        if done_file and not force:
+            for i in indexes:  # a product whose link was already processed for another product
+                if rows[i].get("image") != done_file:
+                    rows[i]["image"] = done_file
+                    shared += 1
+        elif url not in failed:
+            targets.append(url)
+    if shared or cleaned:
+        save(rows)
+        print(f"Linked {shared:,} products to photos already made for the same link.", flush=True)
     if limit:
         targets = targets[:limit]
-    print(f"Photos to process: {len(targets):,}", flush=True)
+    print(f"Photo links to process: {len(targets):,} (for {sum(len(by_url[u]) for u in targets):,} products)", flush=True)
     if not targets:
         return
 
@@ -265,11 +293,11 @@ def run(limit: int, workers: int, use_rembg: bool, model: str, retry_failed: boo
     session = requests.Session()
     session.headers.update(HEADERS)
 
-    def fetch(index: int):
+    def fetch(url: str):
         try:
-            return index, download(session, rows[index]["image_url"]), None
+            return url, download(session, url), None
         except Exception as error:
-            return index, None, str(error) or type(error).__name__
+            return url, None, str(error) or type(error).__name__
 
     def checkpoint() -> None:
         save(rows)
@@ -285,27 +313,30 @@ def run(limit: int, workers: int, use_rembg: bool, model: str, retry_failed: boo
     pool = ThreadPoolExecutor(max_workers=workers)
     try:
         # Downloads run in parallel; background removal runs one at a time on the main thread.
-        for index, data, error in bounded_map(pool, fetch, targets, workers * 3):
-            row = rows[index]
-            name = row["commercial_name_en"]
+        for url, data, error in bounded_map(pool, fetch, targets, workers * 3):
+            indexes = by_url[url]
+            name = rows[indexes[0]]["commercial_name_en"]
             done += 1
             how = ""
             if data is not None:
                 try:
                     webp, how = processor.process(data)
-                    fname = file_name(name)
+                    fname = file_name(name, url)
                     (OUT_DIR / fname).write_bytes(webp)
-                    row["image"] = WEB_PREFIX + fname
-                    failed.pop(name, None)
+                    for i in indexes:
+                        rows[i]["image"] = WEB_PREFIX + fname
+                    failed.pop(url, None)
                     made += 1
                     unsaved += 1
                 except Exception as process_error:
                     error = f"bad image: {process_error}"
             if error:
-                failed[name] = error
-                row.pop("image", None)
+                failed[url] = f"{error} | {name}"
+                for i in indexes:
+                    rows[i].pop("image", None)
             status = f"OK {how:<11}" if not error else f"-- {error[:28]:<28}"
-            print(f"  [{done:,}/{len(targets):,}] {status} {name[:55]}", flush=True)
+            more = f" (+{len(indexes) - 1} more)" if len(indexes) > 1 else ""
+            print(f"  [{done:,}/{len(targets):,}] {status} {name[:50]}{more}", flush=True)
             if unsaved >= SAVE_EVERY:
                 checkpoint()
                 unsaved = 0

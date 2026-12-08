@@ -15,7 +15,7 @@ interface LogoMarkProps {
 export function LogoMark({ className = 'size-11' }: LogoMarkProps) {
   return (
     <span
-      className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1.5 aspect-square shadow-[0_0_15px_rgba(0,158,196,0.3)] ${className}`}
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-[#fff] p-1.5 aspect-square shadow-[0_0_15px_rgba(0,158,196,0.3)] ${className}`}
     >
       <img
         src={LOGO_SRC}

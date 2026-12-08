@@ -16,7 +16,7 @@ interface AuthViewProps {
 }
 
 const INPUT =
-  'h-12 w-full rounded-xl border border-cyan-300/20 bg-cyan-400/15 px-3.5 text-base text-white outline-none transition placeholder:text-cyan-100/45 focus:border-[#22D3EE] focus:bg-cyan-400/20 sm:h-11 sm:text-sm';
+  'h-12 w-full rounded-xl border border-cyan-300/20 bg-cyan-400/15 px-3.5 text-base text-white outline-none transition placeholder:text-cyan-100/45 focus:border-brand-500 focus:bg-cyan-400/20 sm:h-11 sm:text-sm';
 const SUBMIT =
   'mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-[#009EC4] to-[#14B8A6] text-base font-bold text-on-brand shadow-[0_12px_32px_-10px_rgba(0,158,196,0.8)] transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -106,7 +106,7 @@ function AuthScreen({ initialMode, onClose }: { initialMode: AuthMode; onClose: 
 
   return (
     <div
-      className="fixed inset-0 z-[100] h-full w-full overflow-y-auto overflow-x-hidden bg-[#020A0F]"
+      className="fixed inset-0 z-[100] h-full w-full overflow-y-auto overflow-x-hidden bg-paper"
       role="dialog"
       aria-modal="true"
       aria-label={t.auth.loginTitle}
@@ -127,7 +127,7 @@ function AuthScreen({ initialMode, onClose }: { initialMode: AuthMode; onClose: 
           {/* Capsules: some tucked behind the glass card, two floating in front of its edges */}
           <FloatingCapsules preset="auth" />
 
-          <div className="relative z-10 w-full animate-fade-up rounded-3xl border border-white/20 border-t-white/35 bg-[#0B2738]/40 px-5 py-6 shadow-[0_25px_70px_rgba(0,158,196,0.25)] backdrop-blur-2xl sm:px-8 sm:py-6">
+          <div className="relative z-10 w-full animate-fade-up rounded-3xl glass-frame px-5 py-6 sm:px-8 sm:py-6">
             <div className="flex flex-col items-center text-center">
               <LogoMark className="size-12" />
               <h1 className="mt-3 text-xl font-bold text-white sm:text-2xl">
@@ -239,7 +239,7 @@ function AuthScreen({ initialMode, onClose }: { initialMode: AuthMode; onClose: 
                       </button>
                       <p className="text-white/70">
                         {t.auth.noAccount}{' '}
-                        <button type="button" onClick={() => setMode('signup')} className="font-bold text-[#22D3EE] underline-offset-4 hover:underline">
+                        <button type="button" onClick={() => setMode('signup')} className="font-bold text-brand-700 underline-offset-4 hover:underline">
                           {t.auth.signupLink}
                         </button>
                       </p>
@@ -247,7 +247,7 @@ function AuthScreen({ initialMode, onClose }: { initialMode: AuthMode; onClose: 
                   ) : (
                     <p className="w-full text-center text-white/70">
                       {t.auth.haveAccount}{' '}
-                      <button type="button" onClick={() => setMode('login')} className="font-bold text-[#22D3EE] underline-offset-4 hover:underline">
+                      <button type="button" onClick={() => setMode('login')} className="font-bold text-brand-700 underline-offset-4 hover:underline">
                         {t.auth.loginTab}
                       </button>
                     </p>

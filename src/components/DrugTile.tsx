@@ -21,7 +21,7 @@ export function DrugTile({ drug, className = '', iconClassName = 'size-10' }: Dr
 
   if (showPhoto) {
     return (
-      <span className={`relative block shrink-0 overflow-hidden border border-line bg-white ${className}`} aria-hidden="true">
+      <span className={`relative block shrink-0 overflow-hidden border border-line bg-[#fff] ${className}`} aria-hidden="true">
         <img
           src={drug.image}
           alt=""

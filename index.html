@@ -8,6 +8,15 @@
       name="description"
       content="صيدلية اليسر — اطلب دواك أو ارفع صورة الروشتة، والصيدلي معاك في أي استفسار."
     />
+    <script>
+      // Apply the saved theme before the first paint (no dark → light flash). Default: dark.
+      try {
+        var saved = localStorage.getItem('alyusr.theme');
+        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
     <title>صيدلية اليسر | Al-Yusr Pharmacy</title>
     <link rel="icon" type="image/jpeg" href="%BASE_URL%logo.jpeg" />
     <link rel="apple-touch-icon" href="%BASE_URL%logo.jpeg" />

@@ -1,8 +1,9 @@
-import { FileText, Languages, LayoutGrid, MapPin, Menu, Pill, ShoppingBag, Stethoscope, UserRound } from 'lucide-react';
+import { FileText, Languages, LayoutGrid, MapPin, Menu, Moon, Pill, ShoppingBag, Stethoscope, Sun, UserRound } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useLang } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
 import { scrollToId } from '../lib/hooks';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
@@ -20,6 +21,8 @@ export function Header({ onUploadRx, onOpenAuth }: HeaderProps) {
   const { t, toggle } = useLang();
   const { count, open } = useCart();
   const { user } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
+  const themeLabel = theme === 'dark' ? t.nav.lightMode : t.nav.darkMode;
   const accountLabel = user ? user.name.split(' ')[0] : t.auth.navLogin;
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -61,6 +64,16 @@ export function Header({ onUploadRx, onOpenAuth }: HeaderProps) {
           >
             <Languages className="size-4.5" aria-hidden="true" />
             <span>{t.nav.switchLang}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={themeLabel}
+            title={themeLabel}
+            className="hidden size-11 place-items-center rounded-full text-white/80 transition hover:bg-white/10 md:grid"
+          >
+            {theme === 'dark' ? <Sun className="size-4.5" aria-hidden="true" /> : <Moon className="size-4.5" aria-hidden="true" />}
           </button>
 
           <button
